@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Despesas &amp; Km</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Despesas &amp; Km">
+<meta name="theme-color" content="#0F766E">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#16181d;--mute:#6b7280;--line:#e5e7eb;--acc:#0f766e;--acc2:#e6f4f2;--warn:#b45309;--err:#b91c1c;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#111316;--card:#1b1e23;--ink:#eef0f3;--mute:#9aa1ab;--line:#2c3038;--acc:#2dd4bf;--acc2:#12332f;--warn:#f59e0b;--err:#f87171}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:12px 14px 96px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}
+header h1{font-size:18px;margin:0;font-weight:650}
+.mnav{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px}
+.mnav button{border:0;background:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+.mnav span{min-width:120px;text-align:center;font-weight:600;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.big{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:#06201d}}
+.btn.dang{color:var(--err)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.xl{padding:18px;font-size:16px;border-radius:var(--r)}
+label.btn input{display:none}
+.stat{display:flex;justify-content:space-between;align-items:baseline}
+.stat b{font-size:22px}
+.mute{color:var(--mute);font-size:13px}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.item:first-child{border-top:0}
+.thumb{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--acc2);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--acc);font-weight:700}
+.item .t{flex:1;min-width:0}
+.item .t div:first-child{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .v{font-weight:650;white-space:nowrap}
+.tag{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:6px;padding:0 6px;font-size:12px;margin-left:4px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:180px;border:0;background:none;padding:10px 4px 12px;cursor:pointer;color:var(--mute);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:20px}
+.tabs button.on{color:var(--acc);font-weight:650}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.f label{font-size:12px;color:var(--mute);font-weight:600}
+.f input,.f select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}
+.sheet .in{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+@media (min-width:760px){.sheet{align-items:center}.sheet .in{border-radius:18px}}
+.prev{width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.ai{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--acc2);color:var(--acc);margin-bottom:10px}
+.ai.warn{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.wk{border-top:1px solid var(--line);padding:12px 0}
+.wk:first-child{border-top:0;padding-top:0}
+.wk h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between}
+.wk .row3{display:grid;grid-template-columns:1fr 1fr 80px;gap:8px;align-items:end}
+.wk .tot{font-weight:700;text-align:right;padding-bottom:10px}
+.wk.now{background:var(--acc2);margin:0 -14px;padding:12px 14px;border-radius:10px}
+table.sum{width:100%;border-collapse:collapse}
+table.sum td{padding:6px 0;border-top:1px solid var(--line)}
+table.sum td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table.sum tr.t td{font-weight:700;border-top:2px solid var(--ink)}
+.dl{display:grid;gap:8px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:90vw}
+.banner{padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:14px;border:1px solid var(--line);background:var(--card)}
+.banner.err{border-color:var(--err);color:var(--err)}
+.empty{text-align:center;color:var(--mute);padding:24px 8px}
+.hidden{display:none!important}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+
+body{padding-top:env(safe-area-inset-top)}
+.sync{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:4px;cursor:pointer}
+.sync.err{color:var(--warn)}
+#login{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px}
+#login h2{margin:0;font-size:24px}
+textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;width:100%;font:inherit;color:inherit;resize:vertical}
+</style>
+</head>
+<body>
+<div id="login">
+  <div style="font-size:56px">🧾</div>
+  <h2>Despesas &amp; Km</h2>
+  <div class="mute" id="loginTxt">Entre com a sua conta Microsoft da empresa. As despesas, fotos e relatórios ficam guardados no seu OneDrive.</div>
+  <button class="btn pri xl" id="btnLogin" style="min-width:260px">Entrar com Microsoft</button>
+  <button class="btn" id="btnTeste" style="min-width:260px">Usar sem conta (modo local)</button>
+  <div class="mute" id="loginErr" style="color:var(--err)"></div>
+</div>
+<div class="wrap hidden" id="main">
+  <header>
+    <div><h1 id="ttl">Despesas</h1><div class="sync" id="sync">☁ …</div></div>
+    <div class="mnav"><button id="mPrev" aria-label="Mês anterior">‹</button><span id="mLbl"></span><button id="mNext" aria-label="Mês seguinte">›</button></div>
+  </header>
+  <div id="banner" class="banner hidden"></div>
+
+  <section id="v-gastos">
+    <div class="big">
+      <button class="btn pri xl" id="btnCam">📷 Fotografar talão</button>
+      <label class="btn xl">📁 Ficheiro<input id="inFile" type="file" accept="image/*,application/pdf"></label>
+    </div>
+    <div class="card stat"><div><div class="mute">Total do mês</div><b id="gTot">0,00 €</b></div><div class="mute" id="gCnt"></div></div>
+    <div class="card"><div class="list" id="gList"></div></div>
+    <button class="btn" id="btnManual" style="width:100%">+ Despesa sem foto</button>
+  </section>
+
+  <section id="v-km" class="hidden">
+    <div class="card stat"><div><div class="mute">Km do mês</div><b id="kTot">0 km</b></div><div class="mute" id="kInfo"></div></div>
+    <div class="card" id="kList"></div>
+    <div class="acts"><button class="btn" id="kAdd">+ Linha</button><button class="btn" id="kReset">Repor semanas do mês</button></div>
+  </section>
+
+  <section id="v-rel" class="hidden">
+    <div class="card"><table class="sum" id="rSum"></table></div>
+    <div class="card"><div class="stat"><div><div class="mute">Km percorridos</div><b id="rKm">0 km</b></div></div></div>
+    <div class="card">
+      <div style="font-weight:650;margin-bottom:8px">📈 Estatísticas do mês</div>
+      <table class="sum" id="rStats"></table>
+      <div class="mute" id="rStatsNota" style="margin-top:8px"></div>
+    </div>
+    <div class="card dl">
+      <button class="btn pri" id="dShare">📤 Partilhar ficheiros (WhatsApp, email…)</button>
+      <button class="btn" id="dLocal">💾 Guardar ficheiros no telemóvel</button>
+      <div class="mute">Gera o Excel de despesas, o Excel de km e o PDF dos talões.</div>
+    </div>
+    <div class="card hidden" id="olCard">
+      <div style="font-weight:650;margin-bottom:6px">✉️ Enviar pelo Outlook</div>
+      <div class="mute" style="margin-bottom:8px">Abre o Outlook do telemóvel com o assunto, a mensagem e os 3 anexos. Escolha <b>Outlook</b> na lista e cole o destinatário (<b id="olTo"></b>) no campo "Para".</div>
+      <button class="btn pri" id="olSend" style="width:100%">✉️ Enviar pelo Outlook</button>
+      <div class="mute" id="olStat" style="margin-top:8px"></div>
+    </div>
+    <div class="card" id="mailCard">
+      <div style="font-weight:650;margin-bottom:8px">✉️ Enviar relatório (Outlook)</div>
+      <div class="f"><label>Para</label><input id="mTo" type="email"></div>
+      <div class="f"><label>Assunto</label><input id="mSub"></div>
+      <div class="f"><label>Mensagem</label><textarea id="mBody" rows="6"></textarea></div>
+      <div class="mute" style="margin-bottom:8px">Anexos: Excel de despesas, Excel de km e PDF dos talões. Os ficheiros ficam também guardados no OneDrive, na pasta do ano.</div>
+      <div class="acts"><button class="btn" id="mDraft">Guardar rascunho</button><button class="btn pri" id="mSend">Enviar</button></div>
+      <div class="mute" id="mStat" style="margin-top:8px"></div>
+    </div>
+    <div class="card dl">
+      <button class="btn" id="dSave">Só guardar ficheiros no OneDrive</button>
+      <div class="mute" id="rWarn"></div>
+    </div>
+  </section>
+
+  <section id="v-cfg" class="hidden">
+    <div class="card">
+      <div id="cWelcome" class="ai hidden" style="margin-bottom:12px">👋 Bem-vindo! Preencha os seus dados uma vez — são usados nas folhas, nos nomes dos ficheiros e no email.</div>
+      <div class="f"><label>Nome completo (aparece nas folhas)</label><input id="cNome" placeholder="Nome Apelido"></div>
+      <div class="f"><label>Nome para os ficheiros (só o apelido)</label><input id="cFNome" placeholder="Apelido"></div>
+      <div class="f"><label>Matrícula do carro</label><input id="cMat" placeholder="AA-00-AA" style="text-transform:uppercase"></div>
+      <div class="f"><label>Enviar o relatório para</label><input id="cPara" type="email" placeholder="nome@empresa.com"></div>
+      <div class="mute" id="cPrev" style="margin-bottom:10px"></div>
+      <div class="acts"><button class="btn pri" id="cSave">Guardar</button></div>
+    </div>
+    <div class="card" id="cPastaCard">
+      <div class="f"><label>Pasta no OneDrive</label><input id="cPasta" placeholder="Mapa de Gastos"></div>
+      <div class="mute" style="margin-bottom:8px">Os dados da app ficam em <b>&lt;pasta&gt;/App Despesas</b> e os relatórios em <b>&lt;pasta&gt;/&lt;ano&gt;</b>.</div>
+      <div class="acts"><button class="btn" id="cFind">Procurar "Mapa de Gastos"</button><button class="btn pri" id="cPastaSave">Usar esta pasta</button></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:650;margin-bottom:6px">💾 Cópia de segurança</div>
+      <div class="mute" style="margin-bottom:8px">Guarda todas as despesas, fotos, km e definições num ficheiro .zip. Guarde-o no OneDrive ou Google Drive (escolha a app na lista). Para recuperar noutro telemóvel, use "Restaurar".</div>
+      <div class="mute" id="bkInfo" style="margin-bottom:8px"></div>
+      <div class="acts"><label class="btn">Restaurar…<input id="bkFile" type="file" accept=".zip,application/zip"></label><button class="btn" id="bkLocal">Guardar no telemóvel</button><button class="btn pri" id="bkSave">Partilhar cópia</button></div>
+    </div>
+    <div class="card">
+      <div class="mute" id="cConta"></div>
+      <div class="acts"><button class="btn pri hidden" id="cLigar">Ligar conta Microsoft</button><button class="btn dang" id="cLogout">Terminar sessão</button></div>
+    </div>
+    <div class="card">
+      <div class="f"><label>Idioma</label><select id="cLang"><option value="auto">Automático (língua do telemóvel)</option><option value="pt">Português</option><option value="es">Español</option></select></div>
+    </div>
+    <div class="mute" style="text-align:center">Versão <span id="ver"></span></div>
+  </section>
+</div>
+
+<nav class="tabs hidden" id="tabs">
+  <button data-v="gastos" class="on"><span>🧾</span>Despesas</button>
+  <button data-v="km"><span>🚗</span>Km</button>
+  <button data-v="rel"><span>📊</span>Relatório</button>
+  <button data-v="cfg"><span>⚙️</span>Definições</button>
+</nav>
+
+<div class="sheet" id="sh"><div class="in">
+  <img id="shImg" class="prev hidden" alt="">
+  <div id="shPdf" class="ai warn hidden">📄 Documento PDF — preencha os campos.</div>
+  <div id="shAi" class="ai hidden"></div>
+  <div class="row2">
+    <div class="f"><label>Data</label><input id="eData" type="date"></div>
+    <div class="f"><label>Valor (€)</label><input id="eValor" inputmode="decimal" placeholder="0,00"></div>
+  </div>
+  <div class="f"><label>Categoria</label><select id="eCat"></select></div>
+  <div class="f"><label>Descrição (Itinerario)</label><input id="eDesc" placeholder="Comida, Gasoil, Cena con cliente…"></div>
+  <div class="f"><label>Incluir no relatório de</label><select id="eMes"></select></div>
+  <div class="acts">
+    <button class="btn dang hidden" id="eDel">Apagar</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="eCancel">Cancelar</button>
+    <button class="btn pri" id="eSave">Guardar</button>
+  </div>
+</div></div>
+
+<div class="sheet" id="dlg"><div class="in" style="max-width:420px">
+  <p id="dlgTxt" style="margin-top:0"></p>
+  <div class="acts"><button class="btn" id="dlgNo">Cancelar</button><button class="btn pri" id="dlgYes">Confirmar</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<div id="fatal" style="display:none;margin:16px;padding:12px;border:1px solid #b91c1c;border-radius:10px;color:#b91c1c;font-size:13px;white-space:pre-wrap"></div>
+<script>
+window.addEventListener('error', e => { const f=document.getElementById('fatal'); f.style.display='block'; f.textContent += 'Erro: ' + (e.message||e) + (e.filename? ' ('+e.filename.split('/').pop()+':'+e.lineno+')':'') + '\n'; });
+window.addEventListener('unhandledrejection', e => { const f=document.getElementById('fatal'); f.style.display='block'; f.textContent += 'Erro: ' + ((e.reason&&e.reason.message)||e.reason) + '\n'; });
+</script>
+<script src="lib/capacitor.js"></script>
+<script src="i18n.js"></script>
+<script src="config.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="lib/pdf-lib.min.js"></script>
+<script src="tpl.js"></script>
+<script src="xlsxgen.js"></script>
+<script src="ocr.js"></script>
+<script src="graph.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
